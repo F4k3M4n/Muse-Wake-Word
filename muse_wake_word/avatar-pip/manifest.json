@@ -1,0 +1,18 @@
+{
+  "content_scripts": [
+    {
+      "js": [
+        "content.js"
+      ],
+      "matches": [
+        "https://muse.ai/*",
+        "https://*.muse.ai/*"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "description": "Avatar in a small PiP window, no title bar, activity bubble only while working. / Avatar in finestrella PiP senza barra titolo, nuvoletta solo mentre lavora.",
+  "manifest_version": 3,
+  "name": "Avatar PiP",
+  "version": "2.8"
+}
