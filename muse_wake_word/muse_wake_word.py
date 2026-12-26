@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Muse Wake Word v3.4 - resta in ascolto sul PC e, quando sente il nome
+Muse Wake Word v3.5 - resta in ascolto sul PC e, quando sente il nome
 dell'assistente scelto nella finestrella (nessun nome di default),
 apre Muse (muse.ai) nel browser Chromium scelto
 (Brave, Chrome, Opera, Edge o Vivaldi; oppure automatico) e clicca il pulsante di avvio chiamata.
@@ -325,6 +325,15 @@ from pathlib import Path
 # nome, lingua e taratura dalla propria config. File e log
 # rinominati con Muse (muse_wake_word.py, muse_log.txt,
 # con migrazione del vecchio log).
+# v3.5: repository GitHub creata (26/12/2026): pulsante
+# GitHub e link nei README puntano alla repository del
+# progetto https://github.com/F4k3M4n/Muse-Wake-Word
+# invece che al profilo dell'autore. Chi aggiorna con la
+# vecchia config (github_url = profilo) viene migrato da
+# solo al link della repository, senza toccare nome,
+# lingua, browser o taratura; un github_url personalizzato
+# diverso resta com'e'. Resto confermato invariato,
+# estensione invariata v2.8.
 # v3.4: correzioni da prova reale (26/12/2026): controlli a
 # ogni passaggio (dopo chiusura scheda/doppie verifica che
 # Muse esista ancora; se non c'e' piu' scheda Muse riapre
@@ -361,10 +370,13 @@ from pathlib import Path
 # con nome, lingua e taratura conservati. Riuso scheda,
 # schede doppie, nascondi/mostra, PiP senza barra e
 # microfono in uso generalizzati al browser scelto.
-VERSIONE = "3.4"
+VERSIONE = "3.5"
 NOME_PROGRAMMA = "Muse Wake Word"
 FIRMA = "dev by F4k3M4n"
-GITHUB_URL = "https://github.com/F4k3M4n"
+GITHUB_URL = "https://github.com/F4k3M4n/Muse-Wake-Word"
+# Link usato fino alla v3.4 (profilo autore): migrato da solo
+# alla repository in carica_config, vedi migra_url_github.
+GITHUB_URL_VECCHIO_PROFILO = "https://github.com/F4k3M4n"
 
 # Browser Chromium supportati (v3.2). Ordine = preferenza in
 # modalita' automatica quando nessuno e' gia' aperto con Muse.
@@ -523,8 +535,8 @@ DEFAULT_CONFIG = {
     # Lingua interfaccia e modello vocale: "it" o "en".
     # Vuota = primo avvio, viene chiesta nella finestrella.
     "lingua": "",
-    # Profilo GitHub dell'autore, aperto dal pulsante GitHub.
-    "github_url": "https://github.com/F4k3M4n",
+    # Repository GitHub del progetto, aperta dal pulsante GitHub.
+    "github_url": "https://github.com/F4k3M4n/Muse-Wake-Word",
     # Browser Chromium: "auto" (quello gia' aperto con Muse,
     # altrimenti il primo installato tra Brave/Chrome/Opera/
     # Edge/Vivaldi) oppure un nome preciso. Chi aggiorna da
@@ -988,7 +1000,7 @@ TESTI_UI = {
         "tip_reset": "Se il programma si impalla, Reset lo riavvia pulito come chiuderlo e riaprirlo: ascolto riattivo, niente pausa bloccata. Nome, lingua, browser e taratura restano salvati.",
         "tip_tray": "Nasconde il pannello nelle icone nascoste di Windows in basso a destra (system tray). Il programma resta in ascolto: clicca l'icona Muse nella tray per riaprire il pannello, tasto destro per il menu con Pausa, Reset, Mostra browser e Chiudi.",
         "tip_chiudi": "Chiude il programma: smette di ascoltare il nome. La chiamata in corso non viene toccata.",
-        "tip_github": "Apre il profilo GitHub dell'autore (dev by F4k3M4n) nel browser.",
+        "tip_github": "Apre la repository GitHub del progetto (dev by F4k3M4n) nel browser.",
         "tip_sempre": "Tiene questa finestrella sopra le altre finestre, cosi' resta visibile nell'angolo del desktop.",
     },
     "en": {
@@ -1074,7 +1086,7 @@ TESTI_UI = {
         "tip_reset": "If the program gets stuck, Reset restarts it clean, like closing and reopening it: listening active again, no stuck pause. Name, language, browser and calibration stay saved.",
         "tip_tray": "Hide the panel into the Windows system tray at the bottom right. The program keeps listening: click the Muse tray icon to reopen the panel, right-click for the menu with Pause, Reset, Show browser and Close.",
         "tip_chiudi": "Close the program: it stops listening for the name. A call in progress is not touched.",
-        "tip_github": "Open the author's GitHub profile (dev by F4k3M4n) in the browser.",
+        "tip_github": "Open the project GitHub repository (dev by F4k3M4n) in the browser.",
         "tip_sempre": "Keep this little window above other windows, so it stays visible in the desktop corner.",
     },
 }
@@ -1186,6 +1198,18 @@ def migra_config(cfg, raw):
     return True
 
 
+def migra_url_github(cfg):
+    """v3.5: vecchio link GitHub (segnaposto o profilo autore,
+    usato fino alla v3.4) -> repository del progetto. Un
+    github_url personalizzato diverso resta com'e'. Ritorna
+    True se cfg e' cambiata e va salvata."""
+    url = str(cfg.get("github_url") or "").strip().rstrip("/")
+    if url in (GITHUB_URL_PLACEHOLDER, GITHUB_URL_VECCHIO_PROFILO):
+        cfg["github_url"] = GITHUB_URL
+        return True
+    return False
+
+
 def carica_config():
     cfg = dict(DEFAULT_CONFIG)
     if CONFIG_PATH.exists():
@@ -1216,11 +1240,9 @@ def carica_config():
                 salva_config(cfg)
             else:
                 applica_browser(cfg, "auto")
-            # Vecchio segnaposto GitHub -> profilo reale.
-            cambiata = False
-            if cfg.get("github_url") == GITHUB_URL_PLACEHOLDER:
-                cfg["github_url"] = GITHUB_URL
-                cambiata = True
+            # Vecchio link GitHub (segnaposto/profilo) ->
+            # repository del progetto (v3.5), taratura intatta.
+            cambiata = migra_url_github(cfg)
             if migra_config(cfg, raw):
                 cambiata = True
             if cambiata:
@@ -5458,7 +5480,7 @@ class App:
             testo_ui(self.lingua, "chiudi"), self.chiudi,
             pericolo=True)
         # Pulsante GitHub con simbolo (v3.0): apre la pagina
-        # del progetto: profilo autore in config "github_url"
+        # del progetto: repository in config "github_url"
         # finche' l'utente non manda quello esatto.
         self.icona_github = self._crea_icona_github()
         self.btn_github = pulsante(
@@ -7162,7 +7184,7 @@ def main():
             ("Pippo", "pippo")
         assert NOME_PROGRAMMA == "Muse Wake Word"
         assert FIRMA == "dev by F4k3M4n"
-        assert GITHUB_URL == "https://github.com/F4k3M4n"
+        assert GITHUB_URL == "https://github.com/F4k3M4n/Muse-Wake-Word"
         assert LOG_PATH.name == "muse_log.txt"
         # Tooltip presenti e completi in entrambe le lingue.
         chiavi_tip = [k for k in TESTI_UI["it"]
@@ -7248,6 +7270,17 @@ def main():
             "https://github.com/F4k3M4n/repo/") == \
             "https://github.com/F4k3M4n/repo"
         assert url_github_valido("https://example.com/x/y") is None
+        # v3.5: config vecchia col profilo -> repository,
+        # taratura intatta; link personalizzato rispettato.
+        cfg_gh = dict(DEFAULT_CONFIG, github_url=GITHUB_URL_VECCHIO_PROFILO,
+                      click_x=123, click_y=456)
+        assert migra_url_github(cfg_gh)
+        assert cfg_gh["github_url"] == GITHUB_URL
+        assert (cfg_gh["click_x"], cfg_gh["click_y"]) == (123, 456)
+        cfg_gh2 = dict(DEFAULT_CONFIG,
+                       github_url="https://github.com/F4k3M4n/altro")
+        assert not migra_url_github(cfg_gh2)
+        assert cfg_gh2["github_url"].endswith("/altro")
         # Migrazione config vecchia: soglia 0.0 corretta, taratura intatta.
         vecchia = dict(DEFAULT_CONFIG, confidenza_minima=0.0,
                        click_x=123, click_y=456)
@@ -8447,7 +8480,7 @@ def main():
         assert "tip_reset" in TESTI_UI["it"]
         assert "tip_reset" in TESTI_UI["en"]
         assert TESTI_UI["it"]["reset"].endswith("Reset")
-        assert VERSIONE == "3.4"
+        assert VERSIONE == "3.5"
         # Tray: nascosto solo a setup completo su Windows.
         _cfg_tray = dict(DEFAULT_CONFIG, lingua="it",
                          nome_assistente="Pippo", parola="pippo",
