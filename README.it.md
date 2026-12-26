@@ -1,5 +1,3 @@
-[README.it.md](README.it.md)
-
 # Muse Wake Word
 
 **dev by F4k3M4n** — https://github.com/F4k3M4n
